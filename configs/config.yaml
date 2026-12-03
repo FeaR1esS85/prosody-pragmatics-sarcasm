@@ -1,0 +1,42 @@
+# Central experiment configuration for Prosody-to-Pragmatics
+
+seed: 42
+
+dataset:
+  # Primary Hugging Face mirror of MUStARD (includes audio, transcript, context, and speaker IDs)
+  hf_name: "DynamicSuperb/SarcasmDetection_Mustard"
+  # Fallback mirror if the primary dataset is unavailable
+  hf_fallback: "macabdul9/SarcasmDetection_Mustard"
+  target_sample_rate: 16000
+  max_audio_seconds: 15.0
+  context_turns: 2
+
+prosody:
+  pitch_floor_hz: 75.0
+  pitch_ceiling_hz: 500.0
+  use_opensmile: true
+  opensmile_feature_set: "eGeMAPSv02"
+
+models:
+  text_backbone: "roberta-base"
+  speech_backbone: "facebook/wav2vec2-base"
+  text_reg_c: 0.05
+  praat_reg_c: 0.5
+  acoustic_reg_c: 0.05
+  ssl_reg_c: 0.02
+  hidden_dim: 32
+  dropout: 0.4
+  learning_rate: 0.002
+  batch_size: 32
+  epochs: 45
+  patience: 8
+
+evaluation:
+  n_splits: 5
+  primary_metric: "macro_f1"
+  speaker_column: "speaker"
+
+paths:
+  cache_dir: "cache"
+  outputs_dir: "outputs"
+  figures_dir: "figures"

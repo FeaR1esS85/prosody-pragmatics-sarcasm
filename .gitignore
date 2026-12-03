@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data, cached embeddings, and model checkpoints
+data/raw/
+data/processed/
+cache/
+outputs/checkpoints/
+*.wav
+*.mp4
+*.pt
+*.pth
+*.npz
+*.zip
+
+# OS & Editor
+.DS_Store
+.vscode/

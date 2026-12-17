@@ -1,5 +1,7 @@
 # Prosody-to-Pragmatics: Interpretable Acoustic Modeling & Multimodal Fusion for Spoken Sarcasm Detection
 
+[![CI](https://github.com/FeaR1esS85/prosody-pragmatics-sarcasm/actions/workflows/ci.yml/badge.svg)](https://github.com/FeaR1esS85/prosody-pragmatics-sarcasm/actions/workflows/ci.yml)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FeaR1esS85/prosody-pragmatics-sarcasm/blob/main/notebooks/01_final_experiments_colab.ipynb)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.x-ee4c2c.svg)](https://pytorch.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -77,10 +79,11 @@ flowchart LR
 ![Model Comparison](figures/fig3_model_comparison.png)
 
 ### 4. Prosody-Rescued Case Studies (Text Misclassified → Multimodal Rescued)
-16 utterances misclassified by Contextual `RoBERTa` were rescued by `M5c Bayesian Fusion` (e.g., Rachel: *"It was like months ago."*, `Text p = 0.95 → Fusion p = 0.28`, true literal; Ross: *"I was thinking about maybe going into the Robot."*, `Text p = 0.86 → Fusion p = 0.20`, true literal):
+16 utterances misclassified by Contextual `RoBERTa` were rescued by `M5c Bayesian Fusion` (e.g., Rachel: *"It was like months ago."*, `Text p = 0.95 → Fusion p = 0.28`, true literal; Ross: *"I was thinking about maybe going into the Robot."*, `Text p = 0.86 → Fusion p = 0.20`, true literal; Joey: *"Hey."*, `Text p = 0.70 → Fusion p = 0.14`, true literal):
 
 ![Rescued Case 1](figures/fig4_rescued_case_1.png)
 ![Rescued Case 2](figures/fig4_rescued_case_2.png)
+![Rescued Case 3](figures/fig4_rescued_case_3.png)
 
 ---
 
@@ -88,6 +91,9 @@ flowchart LR
 
 ```text
 prosody-pragmatics-sarcasm/
+├── .github/
+│   └── workflows/
+│       └── ci.yml                   # GitHub Actions CI (syntax checks + offline unit tests)
 ├── docs/
 │   └── RESEARCH_DESIGN.md           # Research questions, hypotheses (H1-H4), methodology & references
 ├── configs/
@@ -100,6 +106,8 @@ prosody-pragmatics-sarcasm/
 │   ├── models.py                    # Unimodal baselines, Gated Neural Fusion & Bayesian Pragmatic Fusion
 │   ├── evaluate.py                  # 5-fold CV metrics, Mann-Whitney U + FDR, McNemar & case mining
 │   └── visualize.py                 # Waveform, Mel-spectrogram, F0 contour & acoustic boxplot tools
+├── tests/
+│   └── test_pipeline.py             # Offline unit tests using synthetic harmonic waveforms
 ├── notebooks/
 │   └── 01_final_experiments_colab.ipynb  # End-to-end reproducible Google Colab / Kaggle notebook
 ├── app/
@@ -114,16 +122,20 @@ prosody-pragmatics-sarcasm/
 ## Quickstart
 
 ### Option A: One-Click Reproducible Run on Google Colab / Kaggle (Recommended)
-1. Upload `notebooks/01_final_experiments_colab.ipynb` to Google Colab or Kaggle Notebooks.
+1. Click the **Open In Colab** badge above (or upload `notebooks/01_final_experiments_colab.ipynb`).
 2. Enable a free GPU (`Runtime → Change runtime type → T4 GPU`).
 3. Run all cells to reproduce every table, statistical test, and high-DPI figure.
 
-### Option B: Local Setup & CLI Execution
+### Option B: Local Setup, CLI Execution & Unit Tests
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
+# Run offline synthetic-audio unit test suite
+PYTHONPATH=. pytest -v
+
+# Run full benchmark pipelines
 python run_experiment.py --split-mode stratified
 python run_experiment.py --split-mode speaker_independent
 ```

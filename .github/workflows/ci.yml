@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: [ "3.10", "3.11" ]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+
+      - name: Install lightweight test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install numpy pandas scipy scikit-learn librosa soundfile \
+            praat-parselmouth statsmodels pyyaml tqdm pytest
+
+      - name: Validate Python syntax, YAML config, and notebook JSON
+        run: |
+          python -m py_compile run_experiment.py app/app.py src/*.py tests/*.py
+          python -c "import yaml; yaml.safe_load(open('configs/config.yaml', encoding='utf-8'))"
+          python -c "import ast, json; nb=json.load(open('notebooks/01_final_experiments_colab.ipynb', encoding='utf-8')); [ast.parse(''.join(l for l in c['source'] if not l.lstrip().startswith('!'))) for c in nb['cells'] if c['cell_type']=='code']"
+
+      - name: Run unit test suite
+        run: PYTHONPATH=. pytest -v
